@@ -36,11 +36,11 @@ class RandomSamplerBase {
   double generate(double current_val, double devisor = 1);
   double getZOffset();
 
-  // Melo
+  // Fix different height
   // void setZBound(double z);
 
   bool isConstSampler() const;
-  // Melo
+  // Fix different height
 
  private:
   std::mt19937 generator_;
@@ -72,9 +72,9 @@ class RandomSampler {
   bool setDistributionParams(Eigen::Vector3d& mean_val,
                              Eigen::Vector3d& std_val);
   
-  // Melo
+  // Fix different height
   // bool setZBound(double z);
-  // Melo
+  // Fix different height
   void reset();
   void generate(StateVec& current_state, StateVec& sample_state);
 

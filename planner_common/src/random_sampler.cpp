@@ -125,11 +125,11 @@ void RandomSamplerBase::setBound(double min_val, double max_val) {
   max_val_ = max_val;
 }
 
-// Melo
+// Fix different heights
 // void RandomSamplerBase::setZBound(double z) {
 //   const_val_ = z;
 // }
-// Melo
+// Fix different heights
 
 void RandomSamplerBase::setDistributionParams(double mean_val, double std_val) {
   // Set directly without checking mode.
@@ -206,11 +206,12 @@ bool RandomSampler::setBound(Eigen::Vector3d& min_val,
   return true;
 }
 
-// Melo
+// Fix different heights
 // bool RandomSampler::setZBound(double z) {
 //   random_sampler_base_[2].setZBound(z);
 //   return true;
 // }
+// // Fix different heights
 bool RandomSamplerBase::isConstSampler() const {
   return pdf_type_ == RandomDistributionType::kConst;
 }

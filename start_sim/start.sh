@@ -4,6 +4,7 @@ ROBOTS=(
     rmf_obelix_1
     rmf_obelix_2
     rmf_obelix_3
+    rmf_obelix_4
 )
 
 for ROBOT in "${ROBOTS[@]}"; do

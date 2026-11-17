@@ -132,9 +132,9 @@
 
   <group ns="$(arg robot_name)">
     <node pkg="visualization_tools" type="visualization_tools" name="visualization_tools_node" output="screen">
-      <param name="metricFile" type="string" value="$(find visualization_tools)/log/connectivitypitt_$(arg robot_name)_our_ablation_$(arg run_tag)_metrics" />
-      <param name="trajFile" type="string" value="$(find visualization_tools)/log/connectivitypitt_$(arg robot_name)_our_ablation_$(arg run_tag)_trajectory" />
-      <param name="globalGraphSizeFile" type="string" value="$(find visualization_tools)/log/connectivitypitt_$(arg robot_name)_our_ablation_$(arg run_tag)_global_graph_size" />
+      <param name="metricFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitypitt4robot_$(arg robot_name)_our_ablation_$(arg run_tag)_metrics" />
+      <param name="trajFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitypitt4robot_$(arg robot_name)_our_ablation_$(arg run_tag)_trajectory" />
+      <param name="globalGraphSizeFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitypitt4robot_$(arg robot_name)_our_ablation_$(arg run_tag)_global_graph_size" />
       <!-- <param name="mapFile" type="string" value="$(find visualization_tools)/map/pitt_$(arg robot_name)_multiple_merge_global_graph_size" /> -->
 
       <param name="overallMapVoxelSize" type="double" value="0.5" />
@@ -152,6 +152,8 @@
     <node pkg="topic_tools" type="relay" name="total_r2to$(arg robot_name)" args="/rmf_obelix_2/gbplanner_node/surface_pointcloud registered_scan" />
     <node pkg="topic_tools" type="relay" name="total_r1to$(arg robot_name)" args="/rmf_obelix_1/gbplanner_node/surface_pointcloud registered_scan" />
     <node pkg="topic_tools" type="relay" name="total_r3to$(arg robot_name)" args="/rmf_obelix_3/gbplanner_node/surface_pointcloud registered_scan" />
+    <node pkg="topic_tools" type="relay" name="total_r4to$(arg robot_name)" args="/rmf_obelix_4/gbplanner_node/surface_pointcloud registered_scan" />
+
 
     <!-- <node pkg="visualization_tools" type="realTimePlot.py" name="realTimePlot" output="screen" respawn="true"/> -->
 

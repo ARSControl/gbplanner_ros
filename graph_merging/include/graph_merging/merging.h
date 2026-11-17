@@ -15,6 +15,12 @@
 #include "planner_common/graph_manager.h"
 #include "planner_common/params.h"
 
+// Fix connectivity
+#include <queue>
+#include <unordered_map>
+#include <unordered_set>
+#include <cmath>
+
 namespace merge{
 
   class GraphMerger{
@@ -131,12 +137,29 @@ namespace merge{
     int centroid_id_count_ = -1;
     int group_id = -1;
 
-    int merge_threshold = 1;
+    // [MERGE FIX] Was "int merge_threshold = 1": now a double, read from ~merge_threshold (default 1.0 m).
+    double merge_threshold = 1.0;
 
     // Melo
     RobotParams robot_params_;
-    int robot_id_;
+    int robot_id_ = 0;
 
     int gmm_components_;
+
+    // [ALTITUDE FIX] Altitude this robot actually flies (and builds its graphs) at.
+    // Computed once in computeFlightHeight(); every received vertex is projected to this z.
+    double flight_height_ = 0.0;
+    double computeFlightHeight();
+
+    // Fix connectivity
+    // [MERGE FIX] Removed the unused "attach_radius" argument: bridge_radius_ is used instead.
+    std::vector<int> computeBridgedKeepSet(const planner_msgs::Merge& msg);
+    std::vector<std::pair<int,int>> pending_bridges_; // (neighbour vertex id, own vertex id)
+    // [MERGE FIX] Both were broken before: bridge_radius_ was never assigned (param() result was
+    // discarded -> uninitialised garbage, usually ~0 -> "0 sources"), and max_bridge_dist_ was
+    // used in merging.cpp but never declared (the file did not compile).
+    double bridge_radius_ = 2.0;    // ~bridge_radius: attach radius (3D, after altitude projection)
+    double max_bridge_dist_ = 4.0;  // ~max_bridge_dist: max XY length of a fallback bridge per component
+    // Fix connectivity
   };
 }

@@ -229,8 +229,10 @@ void Rrg::mergedGraphCallback(const planner_msgs::Graph& graph_msg) {
               global_graph_->graph_->getNumVertices(), global_graph_->getNumVertices());
   // Fix error merge
   
-  ROS_INFO("Converting the message into a graph...");
-  global_graph_->convertMsgToGraph(graph_msg);
+  // [MERGE FIX] Removed a SECOND global_graph_->convertMsgToGraph(graph_msg) that was here.
+  // convertMsgToGraph skips already existing vertices but addEdge() does not deduplicate, so the
+  // second call added every edge twice (parallel edges in the boost graph and in edge_map_),
+  // and those duplicates were then re-sent at every following exchange/merge.
   ROS_INFO("Graph correctly converted!");
 
   visualization_->visualizeGlobalGraph(global_graph_); 
@@ -291,10 +293,10 @@ void Rrg::reset() {
   }
 
   // Used to set the first graph node to the desired height
-  // Melo
+  // Fix different heights
   // const double fixed_flight_z = robot_params_.nominal_flight_height + robot_params_.delta_factor*(robot_id - 1);
-  // root_state[2] = fixed_flight_z;
-  // Melo
+  // root_state[2] = flightHeight();
+  // Fix different heights
 
   stat_->init(root_state);
   if (robot_params_.type == RobotType::kGroundRobot) {
@@ -370,6 +372,22 @@ void Rrg::reset() {
     edge_inclinations_.push_back(empty_vec);
   }
 }
+
+// Fix different heights
+// [ALTITUDE NOTE] This formula is currently NOT the altitude the robot flies at: with the Z sampler
+// set to kConst (gbplanner_config_rmf_obelix_<id>.yaml) every sampled vertex gets the absolute
+// z = const_val (0.5 / 1.0 / 1.5 m). The merging node uses const_val too (see
+// GraphMerger::computeFlightHeight). This function is only used by flattenPath(), which is unused.
+double Rrg::flightHeight() const {
+  return robot_params_.nominal_flight_height +
+         robot_params_.delta_factor * (robot_id - 1);   // robot ids are 1..N
+}
+
+void Rrg::flattenPath(std::vector<geometry_msgs::Pose>& path) const {
+  const double z = flightHeight();
+  for (auto& p : path) p.position.z = z;
+}
+// Fix different heights
 
 void Rrg::clear() {}
 
@@ -1252,6 +1270,7 @@ Rrg::GraphStatus Rrg::buildGraph() {
     else { global_exploration_ongoing_ = false; }
   }
   // Fix error merge
+  
   if (planning_params_.type == PlanningModeType::kAdaptiveExploration) {
     // 1. Construct the box
     Eigen::Vector3d min_val, max_val, rotations, mean_val, std_val;
@@ -2800,6 +2819,10 @@ void Rrg::initializeParams() {
   // computation later.
   // Set sampler params from BoundedSpaceParams if required.
   random_sampler_.setParams(global_space_params_, local_space_params_);
+
+  // Fix different heights
+  // random_sampler_.setZBound(flightHeight());
+  // Fix different heights
   random_sampler_to_search_.setParams(global_space_params_,
                                       local_search_params_);
   
@@ -4858,6 +4881,9 @@ void Rrg::timerCallback(const ros::TimerEvent& event) {
   if (enforce_vertex_from_odometry) {
     while (robot_backtracking_queue_.size()) {
       StateVec bt_state = robot_backtracking_queue_.front();
+      // Fix different heights
+      // bt_state[2] = flightHeight();
+      // Fix different heights
       robot_backtracking_queue_.pop();
       if (robot_backtracking_prev_ == NULL)
         global_graph_->getNearestVertex(&bt_state, &robot_backtracking_prev_);
@@ -4908,6 +4934,9 @@ void Rrg::timerCallback(const ros::TimerEvent& event) {
       new_state = current_state_;
       new_state[2] -=
           (planning_params_.robot_height - planning_params_.max_ground_height);
+      // Fix different heights
+      // new_state[2] = flightHeight();
+      // Fix different heights
       ExpandGraphReport rep;
       Vertex new_vertex(-1, new_state);
       expandGraph(global_graph_, new_vertex, rep);
@@ -4929,6 +4958,9 @@ void Rrg::timerCallback(const ros::TimerEvent& event) {
     constexpr double kUpdateRadius = 3.0;
     StateVec* state_add = new StateVec(current_state_[0], current_state_[1],
                                        current_state_[2], current_state_[3]);
+    // Fix different heights
+    // StateVec* state_add = new StateVec(current_state_[0], current_state_[1], flightHeight(), current_state_[3]);
+    // Fix different heights
     robot_state_hist_->addState(state_add);
     const bool apply_eventE1 = true;
     if (apply_eventE1) {

@@ -313,6 +313,10 @@ class Rrg {
 
   int robot_id;
 
+  // [BUILD FIX] Defined in rrg.cpp ("Fix different heights") but never declared -> compile error.
+  double flightHeight() const;
+  void flattenPath(std::vector<geometry_msgs::Pose>& path) const;
+
   // Melo
   void computeVolumetricGainRayModelMelo(StateVec& state, VolumetricGain& vgain,
                                      bool vis_en = false,

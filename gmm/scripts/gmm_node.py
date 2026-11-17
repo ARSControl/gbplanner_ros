@@ -35,7 +35,7 @@ class GmmNode:
         # One file per robot and per number of components
         self.time_file = os.path.join(
             self.log_dir,
-            f"connectivitypitt_gmm_time_robot_{self.robot_id}_nc_{self.n_components}_run_1.csv"
+            f"1mbridgeconnectivitypitt4robot_gmm_time_robot_{self.robot_id}_nc_{self.n_components}_run_1.csv"
         )
 
         # Write the header only once, when the file does not exist yet
@@ -147,7 +147,7 @@ class GmmNode:
 
         # Time only the GMM fit + density filtering
         start = time.perf_counter()
-        keep_query_vertices = gmm.fitGaussianMixtureModel(30)
+        keep_query_vertices = gmm.fitGaussianMixtureModel(50)
         elapsed = time.perf_counter() - start
 
         # Build the graph message to send back

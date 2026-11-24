@@ -9,112 +9,80 @@
 #       x, y, z: Initial spawn position in Gazebo world (meters)
 
 # Configuration for baylands
-# robots:
-#   - name: rmf_obelix_1
-#     base_name: rmf_obelix
-#     x: 0.0
-#     y: 0.0
-#     z: 0.5
-  
-#   - name: rmf_obelix_2
-#     base_name: rmf_obelix
-#     x: 64.0
-#     y: -112.0
-#     z: 0.5
-  
-#   # Uncomment to add more robots:
-#   - name: rmf_obelix_3
-#     base_name: rmf_obelix
-#     x: 73.0
-#     y: 77.0
-#     z: 0.5
-
-  # - name: rmf_obelix_4
-  #   base_name: rmf_obelix
-  #   x: 163.3
-  #   y: -31.0
-  #   z: 0.5
-
-  # - name: rmf_obelix_5
-  #   base_name: rmf_obelix
-  #   x: 163.3
-  #   y: -31.0
-  #   z: 0.5
-
-  # - name: rmf_obelix_6
-  #   base_name: rmf_obelix
-  #   x: 163.3
-  #   y: -31.0
-  #   z: 0.5
-
-# Configuration for pitt mine
 robots:
   - name: rmf_obelix_1
     base_name: rmf_obelix
-    x: 99.7
-    y: 182.2
+    x: 0.0
+    y: 0.0
     z: 0.5
   
   - name: rmf_obelix_2
     base_name: rmf_obelix
-    x: 112.0
-    y: 36.0
+    x: 64.0
+    y: -112.0
     z: 0.5
   
   # Uncomment to add more robots:
   - name: rmf_obelix_3
     base_name: rmf_obelix
-    x: 161.0
-    y: 112.0
-    z: 0.5
-  
-  - name: rmf_obelix_4
-    base_name: rmf_obelix
-    x: 0.0
-    y: 0.0
+    x: 73.0
+    y: 77.0
     z: 0.5
 
-# # Configuration for edgar mine
+# Configuration for pitt mine
 # robots:
 #   - name: rmf_obelix_1
 #     base_name: rmf_obelix
-#     x: 0.0
-#     y: 0.0
+#     x: 99.7
+#     y: 182.2
 #     z: 0.5
   
 #   - name: rmf_obelix_2
 #     base_name: rmf_obelix
-#     x: 247.0
-#     y: 152.0
+#     x: 20.2
+#     y: 12.0
 #     z: 0.5
   
 #   # Uncomment to add more robots:
 #   - name: rmf_obelix_3
 #     base_name: rmf_obelix
-#     x: 425.0
-#     y: 212.0
+#     x: 161.0
+#     y: 112.0
+#     z: 0.5
+  
+#   - name: rmf_obelix_4
+#     base_name: rmf_obelix
+#     x: 0.0
+#     y: 0.0
+#     z: 0.5
+
+#   - name: rmf_obelix_5
+#     base_name: rmf_obelix
+#     x: -9.8
+#     y: 210.0
 #     z: 0.5
 
 # Configuration for edgar mine
 # robots:
 #   - name: rmf_obelix_1
 #     base_name: rmf_obelix
-#     x: 0.0
-#     y: 0.0
+#     x: 65.3
+#     y: 45.12
 #     z: 0.5
   
 #   - name: rmf_obelix_2
 #     base_name: rmf_obelix
-#     x: 247.0
-#     y: 152.0
+#     x: 153.8
+#     y: 75.77
 #     z: 0.5
   
 #   # Uncomment to add more robots:
 #   - name: rmf_obelix_3
 #     base_name: rmf_obelix
-#     x: 425.0
-#     y: 212.0
+#     x: 339.13
+#     y: 84.85
 #     z: 0.5
+
 
 
 

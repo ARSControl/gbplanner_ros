@@ -77,7 +77,7 @@ RandomSamplerParams:
     Z:
       pdf_type:       kConst #kUniform
       sample_mode:    kManual #kLocal(default)
-      const_val: 0.6 #1.0 # Melo
+      const_val: 0.8 #1.0 # Melo
     Heading:
       pdf_type:       kUniform
       sample_mode:    kManual

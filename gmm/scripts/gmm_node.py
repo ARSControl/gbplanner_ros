@@ -35,7 +35,7 @@ class GmmNode:
         # One file per robot and per number of components
         self.time_file = os.path.join(
             self.log_dir,
-            f"1mbridgeconnectivitypitt4robot_gmm_time_robot_{self.robot_id}_nc_{self.n_components}_run_1.csv"
+            f"1mbridgeconnectivitybaylands3robot_gmm_time_robot_{self.robot_id}_nc_{self.n_components}_run_3.csv"
         )
 
         # Write the header only once, when the file does not exist yet

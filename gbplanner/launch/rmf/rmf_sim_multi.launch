@@ -11,10 +11,10 @@
   <arg name="rviz_en" default="false" />
   <arg name="launch_prefix" default=""/> <!-- gdb -ex run //args -->
   <!-- <arg name="world_file" default="$(find planner_gazebo_sim)/worlds/outdoor_city.world"/> -->
-  <arg name="world_file" default="$(find planner_gazebo_sim)/worlds/pittsburgh_mine.world"/>
+  <!-- <arg name="world_file" default="$(find planner_gazebo_sim)/worlds/pittsburgh_mine.world"/> -->
   <!-- <arg name="world_file" default="$(find planner_gazebo_sim)/worlds/darpa_cave_01.world"/> -->
   <!-- <arg name="world_file" default="$(find planner_gazebo_sim)/worlds/edgar_mine.world"/> -->
-  <!-- <arg name="world_file" default="$(find planner_gazebo_sim)/gazebo_models_worlds_collection/worlds/baylands.world"/>  -->
+  <arg name="world_file" default="$(find planner_gazebo_sim)/gazebo_models_worlds_collection/worlds/baylands.world"/> 
   <arg name="rviz_config_file" default="$(find gbplanner)/config/rviz/rmf_obelix.rviz"/>
 
   <!-- Inter-robot communication trigger settings -->

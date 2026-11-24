@@ -580,10 +580,10 @@ void merge::GraphMerger::mergingProcessReview(const std::string& merge_type){
     this->mergeWithRepresentativeNodes(final_groups_);
 
     // Connected components AFTER the merge: new_graph_ is the merged graph
-    // const merge::ComponentsInfo components_after = merge::countConnectedComponents(new_graph_);
+    const merge::ComponentsInfo components_after = merge::countConnectedComponents(new_graph_);
 
-    // merge::logMergeComponents("/root/gbplanner2_ws/src/exploration/gbplanner_ros/graph_merging/log_connected_components/1mbridgeconnectivitypitt4robot_merge_components_robot_" + std::to_string(robot_id_) + "k" + std::to_string(gmm_components_) + ".csv",
-                            //   merge_type, robot_id_, components_before, components_after);
+    merge::logMergeComponents("/root/gbplanner2_ws/src/exploration/gbplanner_ros/graph_merging/log_connected_components/1mbridgeconnectivitybaylands3robot_merge_components_robot_" + std::to_string(robot_id_) + "k" + std::to_string(gmm_components_) + "_run_3.csv",
+                              merge_type, robot_id_, components_before, components_after);
     // ROS_INFO("Connected components: %d -> %d (%s)",
     //          components_before.num_components, components_after.num_components, merge_type.c_str());
 }

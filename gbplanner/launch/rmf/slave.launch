@@ -1,0 +1,23 @@
+<launch>
+  <!-- Distributed setup: launch on every machine EXCEPT the one running master.launch.
+       It only spawns this machine's own robots. Gazebo, RViz, the communication node
+       and /robots_config are provided by master.launch through the shared ROS master.
+       Usage: roslaunch gbplanner slave.launch local_robots:=rmf_obelix_2
+  -->
+
+  <!-- Robots (names from robots.yaml) spawned on THIS machine. Required. -->
+  <arg name="local_robots"/>
+  <arg name="launch_prefix" default=""/>
+
+  <!-- Leave false: the master already loads robots.yaml. Set true only if you want this
+       machine's copy to overwrite it (it must be identical on all machines). -->
+  <arg name="load_robots_config" default="false"/>
+  <arg name="robots_config_file" default="$(find gbplanner)/config/robots.yaml"/>
+  <rosparam file="$(arg robots_config_file)" command="load" ns="robots_config" if="$(arg load_robots_config)"/>
+
+  <!-- Unique node name per machine: two nodes called /spawn_robots would kill each other -->
+  <node pkg="gbplanner" type="spawn_robots_with_ids_yaw.py" name="spawn_robots_$(anon slave)" output="screen" required="true">
+    <param name="launch_prefix" value="$(arg launch_prefix)"/>
+    <param name="robots" value="$(arg local_robots)"/>
+  </node>
+</launch>

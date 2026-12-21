@@ -8,16 +8,15 @@
   <!-- Required arguments -->
   <arg name="robot_name" />
   <arg name="base_name" />
+  <arg name="robot_id" default="0"/>
   <arg name="robot_x" default="0.0"/>
   <arg name="robot_y" default="0.0"/>
   <arg name="robot_z" default="0.5"/>
   <arg name="launch_prefix" default=""/>
   <arg name="use_sim_time" default="true"/>
 
-  <!-- Addedo for ablation study -->
-  <arg name="gmm_components" default="6"/>
-  <arg name="run_tag" default="k$(arg gmm_components)"/>
-  
+
+  <arg name="robot_yaw" default="0.0"/>
 
   <!-- ARS Control -->
   <!-- <arg name="num_robots"/> -->
@@ -43,10 +42,14 @@
   <node pkg="tf" type="static_transform_publisher" name="$(arg robot_name)_tf_4" args="0.015 -0.055 0.0065 -1.57 0.1 -1.57 $(arg robot_name)/fcu $(arg robot_name)/vi_sensor/camera_right_link 1" />
   <node pkg="tf" type="static_transform_publisher" name="$(arg robot_name)_tf_5" args="0 0 0.05 0.0 0.0 0.0 $(arg robot_name)/base_link $(arg robot_name)/velodyne 10" />
 
+  <node pkg="tf" type="static_transform_publisher" name="$(arg robot_name)_tf_world2local" args="$(arg robot_x) $(arg robot_y) $(arg robot_z) $(arg robot_yaw) 0.0 0.0 world $(arg robot_name)/local_frame 10" />
+
   <!-- Robot-specific group namespace -->
   <group ns="$(arg robot_name)">
     <node name="img_throttler" type="throttle" pkg="topic_tools" args="messages vi_sensor/camera_depth/depth/points 5 vi_sensor/camera_depth/depth/points_throttled" />
     <node name="odo_throttler" type="throttle" pkg="topic_tools" args="messages ground_truth/odometry 100 ground_truth/odometry_throttled" />
+    <!-- <node name="odo_throttler" type="throttle" pkg="topic_tools" args="messages ground_truth/odometry_local 100 ground_truth/odometry_throttled" /> -->
+
 
     <!-- Spawn model directly with unique name to avoid conflicts -->
     <!-- This processes the xacro with base_name (for file resolution) but spawns with robot_name (unique) -->
@@ -56,7 +59,7 @@
     <node name="$(arg robot_name)_spawn_model" 
           pkg="gbplanner" 
           type="spawn_model_direct_wrapper.py" 
-          args="$(arg base_name) $(arg robot_name) $(arg robot_x) $(arg robot_y) $(arg robot_z)" 
+          args="$(arg base_name) $(arg robot_name) $(arg robot_x) $(arg robot_y) $(arg robot_z) $(arg robot_yaw)" 
           output="screen" 
           required="false"
           respawn="true"/>
@@ -70,6 +73,7 @@
       <rosparam command="load" file="$(find rotors_gazebo)/resource/lee_controller_$(arg base_name).yaml" />
       <rosparam command="load" file="$(find rotors_gazebo)/resource/$(arg base_name).yaml" />
       <remap from="odometry" to="odometry_sensor1/odometry" />
+      <!-- <remap from="odometry" to="odometry_sensor1/odometry_local" /> -->
     </node>
   </group>
 
@@ -80,7 +84,9 @@
        Make it absolute to avoid double namespacing. -->
   <arg name="odometry_topic" default="/$(arg robot_name)/ground_truth/odometry_throttled"/>
   <node name="$(arg robot_name)_pose_throttler" type="throttle" pkg="topic_tools" args="messages $(arg robot_name)/ground_truth/pose_with_covariance 10 $(arg robot_name)/msf_core/pose" />
-  
+  <!-- <node name="$(arg robot_name)_pose_throttler" type="throttle" pkg="topic_tools" args="messages $(arg robot_name)/ground_truth/pose_with_covariance_local 10 $(arg robot_name)/msf_core/pose" /> -->
+
+
   <!-- Graph based planning -->
   <!-- Note: Node is inside namespace group, so services are advertised at $(arg robot_name)/gbplanner/* -->
   <!-- This matches the single-robot setup where gbplanner_node is in the robot namespace -->
@@ -95,6 +101,8 @@
       <!-- Services are automatically namespaced to $(arg robot_name)/gbplanner/* -->
       <rosparam command="load" file="$(arg gbplanner_config_file)" />
       <rosparam command="load" file="$(arg map_config_file)" />
+
+      <param name="world_frame" value="$(arg robot_name)/local_frame"/>
     </node>
   </group>
 
@@ -109,33 +117,59 @@
       <remap from="odometry" to="$(arg odometry_topic)"/>
       <!-- Services are automatically namespaced to $(arg robot_name)/pci_* -->
       <rosparam command="load" file="$(arg pci_file)" />
+
+      <param name="world_frame_id" value="$(arg robot_name)/local_frame"/>
     </node>
   </group>
+
+  <group ns="$(arg robot_name)">
+    <node pkg="place_recognition" type="place_recognition" name="STDesc_Node" output="screen" respawn="true">
+      <param name="robot_id" value="$(arg robot_id)" type="int" />
+
+      <!-- ===== ODOM-DRIFT begin: simulated odometry drift, used only by this node =====
+           Set drift_enable to false to use the odometry unchanged (also for real robots).
+           Keep the noise in mav_generic_odometry_sensor.gazebo at 0. -->
+      <param name="drift_enable"   value="false"  type="bool" />
+      <param name="drift_xy"       value="0.04"  type="double" /> <!-- [m/sqrt(m)] -->
+      <param name="drift_z"        value="0.02"  type="double" /> <!-- [m/sqrt(m)] -->
+      <param name="drift_yaw"      value="0.002" type="double" /> <!-- [rad/sqrt(m)] -->
+      <param name="drift_yaw_bias" value="0.0"   type="double" /> <!-- [rad/m] -->
+      <!-- correlation length of the drift rates: larger = smoother, bias-like drift.
+           xy/z/yaw above give the long-run growth (sigma ~ value * sqrt(path)) -->
+      <param name="drift_corr_len" value="50.0"  type="double" /> <!-- [m] -->
+      <param name="drift_seed"     value="42"    type="int" />    <!-- robot_id is added to it -->
+      <!-- ===== ODOM-DRIFT end ===== -->
+    </node>
+  </group>
+
+
+
+
+
+
+
 
 
   <!-- ARS control -->
   <!-- Merging node -->
-  <group ns="$(arg robot_name)">
+  <!-- <group ns="$(arg robot_name)">
     <node pkg="graph_merging" type="merging_node" name="merging_node" output="screen" launch-prefix="$(arg launch_prefix)" respawn="true">
     <rosparam command="load" file="$(arg gbplanner_config_file)" />
-    <param name="gmm_components" value="$(arg gmm_components)"/>
     </node>
   </group>
-  
+   -->
   <!-- Gaussian Mixture Model node -->
-  <group ns="$(arg robot_name)">
+  <!-- <group ns="$(arg robot_name)">
     <node pkg="gmm" type="gmm_node.py" name="gmm_node" output="screen" launch-prefix="$(arg launch_prefix)" respawn="true">
-    <param name="n_components" value="$(arg gmm_components)"/>
-    <param name="timing_log_dir" value="/root/gbplanner2_ws/src/exploration/gbplanner_ros/gmm/logs"/>
     </node>
   </group>
 
   <group ns="$(arg robot_name)">
     <node pkg="visualization_tools" type="visualization_tools" name="visualization_tools_node" output="screen">
-      <param name="metricFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitybaylands3robot_$(arg robot_name)_our_ablation_$(arg run_tag)_metrics_run_3" />
-      <param name="trajFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitybaylands3robot_$(arg robot_name)_our_ablation_$(arg run_tag)_trajectory_run_3" />
-      <param name="globalGraphSizeFile" type="string" value="$(find visualization_tools)/log/1mbridgeconnectivitybaylands3robot_$(arg robot_name)_our_ablation_$(arg run_tag)_global_graph_size_run_3" />
-      <!-- <param name="mapFile" type="string" value="$(find visualization_tools)/map/pitt_$(arg robot_name)_multiple_merge_global_graph_size" /> -->
+      <param name="metricFile" type="string" value="$(find visualization_tools)/log/pitt_$(arg robot_name)_multiple_our_metrics" />
+      <param name="trajFile" type="string" value="$(find visualization_tools)/log/pitt_$(arg robot_name)_multiple_our_trajectory" />
+      <param name="globalGraphSizeFile" type="string" value="$(find visualization_tools)/log/pitt_$(arg robot_name)_multiple_our_global_graph_size" />
+      <param name="mapFile" type="string" value="$(find visualization_tools)/map/pitt_$(arg robot_name)_pointcloud_map.ply" />
 
       <param name="overallMapVoxelSize" type="double" value="0.5" />
       <param name="exploredAreaVoxelSize" type="double" value="0.3" />
@@ -143,22 +177,18 @@
       <param name="transInterval" type="double" value="0.2" />
       <param name="yawInterval" type="double" value="10.0" />
       <param name="overallMapDisplayInterval" type="int" value="2" />
-      <param name="exploredAreaDisplayInterval" type="int" value="1" />
-      <!-- <remap from="registered_scan" to="mggplanner_node/surface_pointcloud"/> -->
-      <remap from="state_estimation" to="odometry_sensor1/odometry"/>
+      <param name="exploredAreaDisplayInterval" type="int" value="1" /> -->
+                  <!-- <remap from="registered_scan" to="mggplanner_node/surface_pointcloud"/> -->
+      <!-- <remap from="state_estimation" to="odometry_sensor1/odometry"/>
       <remap from="gbp_time_log" to="gbp_time_log"/>
-    </node>
+    </node> -->
 
-    <node pkg="topic_tools" type="relay" name="total_r2to$(arg robot_name)" args="/rmf_obelix_2/gbplanner_node/surface_pointcloud registered_scan" />
+    <!-- <node pkg="topic_tools" type="relay" name="total_r2to$(arg robot_name)" args="/rmf_obelix_2/gbplanner_node/surface_pointcloud registered_scan" />
     <node pkg="topic_tools" type="relay" name="total_r1to$(arg robot_name)" args="/rmf_obelix_1/gbplanner_node/surface_pointcloud registered_scan" />
-    <node pkg="topic_tools" type="relay" name="total_r3to$(arg robot_name)" args="/rmf_obelix_3/gbplanner_node/surface_pointcloud registered_scan" />
-    <!-- <node pkg="topic_tools" type="relay" name="total_r4to$(arg robot_name)" args="/rmf_obelix_4/gbplanner_node/surface_pointcloud registered_scan" /> -->
-    <!-- <node pkg="topic_tools" type="relay" name="total_r5to$(arg robot_name)" args="/rmf_obelix_5/gbplanner_node/surface_pointcloud registered_scan" /> -->
-
+    <node pkg="topic_tools" type="relay" name="total_r3to$(arg robot_name)" args="/rmf_obelix_3/gbplanner_node/surface_pointcloud registered_scan" /> -->
 
     <!-- <node pkg="visualization_tools" type="realTimePlot.py" name="realTimePlot" output="screen" respawn="true"/> -->
-
-  </group>
+  <!-- </group> -->
 
 </launch>
 

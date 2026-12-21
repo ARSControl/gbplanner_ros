@@ -12,7 +12,7 @@ try:
     import rospkg
     rospack = rospkg.RosPack()
     pkg_path = rospack.get_path('gbplanner')
-    script_path = os.path.join(pkg_path, 'scripts', 'spawn_model_direct.py')
+    script_path = os.path.join(pkg_path, 'scripts', 'spawn_model_direct_distributed_yaw.py')
     
     # Check if script exists
     if not os.path.exists(script_path):

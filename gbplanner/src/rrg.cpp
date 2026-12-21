@@ -1,4 +1,4 @@
-#include "gbplanner/rrg.h"
+  #include "gbplanner/rrg.h"
 
 #include <opencv2/highgui.hpp>
 #include <opencv2/opencv.hpp>

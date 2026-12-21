@@ -8,7 +8,7 @@
 #       base_name: Base name for config directory (e.g., "rmf_obelix" uses config/rmf_obelix/)
 #       x, y, z: Initial spawn position in Gazebo world (meters)
 
-# Configuration for pittsburgh mine
+# Configuration for outdoor city
 robots:
   - name: rmf_obelix_1
     base_name: rmf_obelix
@@ -16,20 +16,24 @@ robots:
     x: 0.0
     y: 0.0
     z: 0.5
+    yaw_deg: 250.0 #TODO: Added
   
-  # - name: rmf_obelix_2
-  #   base_name: rmf_obelix
-  #   x: 10.0
-  #   y: 10.0
-  #   z: 0.5
+  - name: rmf_obelix_2
+    base_name: rmf_obelix
+    id: 2
+    x: -90.0
+    y: -45.0
+    z: 0.5
+    yaw_deg: 15.0 #TODO: Added
   
-  # # Uncomment to add more robots:
-  # - name: rmf_obelix_3
-  #   base_name: rmf_obelix
-  #   x: 5.0
-  #   y: 5.0
-  #   z: 0.5
-
+  # Uncomment to add more robots:
+  - name: rmf_obelix_3
+    base_name: rmf_obelix
+    id: 3
+    x: -140.0
+    y: 40.0
+    z: 0.5
+    yaw_deg: 10.0 #TODO: Added
 
 
 
